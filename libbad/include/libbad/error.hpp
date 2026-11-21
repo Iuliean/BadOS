@@ -4,8 +4,8 @@
 #include <type_traits>
 #include <source_location>
 
-#include "expected.hpp"
-#include "string_view.hpp"
+#include "libbad/expected.hpp"
+#include "libbad/string_view.hpp"
 
 
 #define RETURN_IF_UNEXPECTED(v) do{\
@@ -25,7 +25,9 @@ namespace bad
     enum class generic_errors
     {
         out_of_bounds_access,
-        length_error
+        length_error,
+        overflow_error,
+        invalid_argument
     };
 
     /* @class error
