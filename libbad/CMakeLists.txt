@@ -2,12 +2,9 @@ project (libbad CXX)
 
 add_library(libbad STATIC
     src/memory.cpp
-    
+
     include/libbad/debugger.hpp
-    include/libbad/math.hpp
-    include/libbad/cctype.hpp
     include/libbad/span.hpp
-    include/libbad/string.hpp
     include/libbad/string_view.hpp
     include/libbad/color.hpp
     include/libbad/memory.hpp

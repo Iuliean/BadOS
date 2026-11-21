@@ -1,7 +1,6 @@
 #ifndef LIBBAD_DEBUGGER_HPP
 #define LIBBAD_DEBUGGER_HPP
 
-#include <utility>
 namespace bad::debugger
 {
 
@@ -11,10 +10,10 @@ namespace bad::debugger
         inline void pseudo_break()
         {
             asm volatile ("hlt");
-            std::unreachable();
         }
     }
 
+    [[noreturn]]
     inline constexpr void assert(bool condition)
     {
         if (!condition)

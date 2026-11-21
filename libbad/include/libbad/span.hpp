@@ -6,7 +6,7 @@
 #include <array>
 #include <ranges>
 
-#include "libbad/debugger.hpp"
+#include "debugger.hpp"
 
 namespace bad
 {
