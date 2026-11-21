@@ -1,14 +1,15 @@
-#ifndef LIBBAD_STRING_HPP
-#define LIBBAD_STRING_HPP
+#ifndef LIBBAD_FIXED_STRING_HPP
+#define LIBBAD_FIXED_STRING_HPP
+#include <cstddef>
 #include <iterator>
 #include <limits>
 #include <utility>
 
-#include "debugger.hpp"
-#include "memory.hpp"
-#include "error.hpp"
-#include "algorithm.hpp"
-#include "string_view.hpp"
+#include "libbad/debugger.hpp"
+#include "libbad/memory.hpp"
+#include "libbad/error.hpp"
+#include "libbad/algorithm.hpp"
+#include "libbad/string_view.hpp"
 
 namespace bad
 {
@@ -42,13 +43,15 @@ namespace bad
         constexpr fixed_string(string_view string) noexcept
             : fixed_string(string.data(), string.size()) { }
 
+        constexpr fixed_string& operator=(const char* string) noexcept { assign(string); return *this; }
+
         /************
         * ITERATORS *
         ************/
 
 
         constexpr auto begin(this auto&& self) noexcept { return &self.m_data[0]; }
-        constexpr auto end(this auto&& self) noexcept { return &self.m_data[self.m_length + 1]; }
+        constexpr auto end(this auto&& self) noexcept { return &self.m_data[self.m_length]; }
         constexpr auto rbegin(this auto&& self) noexcept { return reverse_const_iter{self.end()}; }
         constexpr auto rend(this auto&& self) noexcept { return reverse_const_iter{self.begin()}; }
 
@@ -76,7 +79,7 @@ namespace bad
         constexpr auto&& back(this auto&& self) noexcept
         {
             debugger::assert(!self.empty());
-            return std::forward<decltype(self)>(self).m_data[self.m_length];
+            return std::forward<decltype(self)>(self).m_data[self.m_length - 1];
         }
 
         constexpr auto data(this auto&& self) noexcept
@@ -109,7 +112,6 @@ namespace bad
 
         constexpr void assign(const char* string) noexcept { assign(string, strlen(string)); }
         constexpr void assign(string_view string) noexcept { assign(string.data(), string.size()); }
-
         /************
         * MODIFIERS *
         ************/
@@ -177,10 +179,20 @@ namespace bad
         constexpr result<SelfT&> insert(std::size_t index, string_view string) { return insert(index, string, string.length()); }
 
         template<std::size_t N>
-        constexpr result<SelfT&> insert(std::size_t index, fixed_string<N> string, std::size_t s_index, std::size_t count = npos)
+        constexpr result<SelfT&> insert(std::size_t index, fixed_string<N> string, std::size_t count = npos)
         {
             insert(index, string_view{string}.substr(index, count));
         }
+
+        constexpr result<SelfT&> insert(const_iterator iter, std::size_t count, char c) { return insert (iter - begin(), count, c); }
+        constexpr result<SelfT&> insert(const_iterator iter, string_view string, std::size_t count) { return insert (iter - begin(), count, string); }
+        constexpr result<SelfT&> insert(const_iterator iter, string_view string) { return insert (iter - begin(), string); }
+        template<std::size_t N>
+        constexpr result<SelfT&> insert(const_iterator iter, fixed_string<N> string, std::size_t count = npos) { return insert (iter - begin(), string, count); }
+
+        constexpr result<SelfT&> append(std::size_t count, char c) noexcept { return insert(end(), count, c); }
+        constexpr result<SelfT&> append(string_view string) noexcept { return insert(end(), string); }
+
     private:
 
         constexpr result<void> shift_index_right(std::size_t index, std::size_t count = 0)
@@ -191,11 +203,14 @@ namespace bad
                     "Size + count goes exceeds max_size()"
                 );
 
-            memmove(
-                m_data + index + count,
-                m_data + index,
-                count
-            );
+            //if we insert at the end there is no need to move
+            //we just need to increment
+            if (index != size())
+                memmove(
+                    m_data + index + count,
+                    m_data + index,
+                    count
+                );
             m_length += count;
 
             return result<void>{}; 
@@ -203,6 +218,9 @@ namespace bad
         char m_data[Capacity];
         std::size_t m_length;
     };
+
+
+
 }
 
 #endif //LIBBAD_STRING_HPP

@@ -1,7 +1,7 @@
 #ifndef LIBBAD_STRING_VIEW_HPP
 #define LIBBAD_STRING_VIEW_HPP
-#include "debugger.hpp"
-#include "memory.hpp"
+#include "libbad/debugger.hpp"
+#include "libbad/memory.hpp"
 #include <algorithm>
 #include <compare>
 #include <string_view>

@@ -3,16 +3,19 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdbool.h>
+#include <mem/physical.hpp>
 #include <bitset>
 #include "console/console.hpp"
 #include "console/font/font.hpp"
-#include "cpu/gdt.hpp"
+#include "libbad/string.hpp"
+#include "mem/gdt.hpp"
 #include "framebuffer.hpp"
 #include "libbad/color.hpp"
-#include "libbad/string_view.hpp"
+#include "libbad/fixed_string.hpp"
 #include "limine.h"
 #include "cpu/cpu.h"
 #include <span>
+#include <utility>
 
 
 // Set the base revision to 3, this is recommended as this is the latest
@@ -22,17 +25,12 @@
 __attribute__((used, section(".limine_requests")))
 static volatile LIMINE_BASE_REVISION(3);
 
-// The Limine requests can be placed anywhere, but it is important that
-// the compiler does not optimise them away, so, usually, they should
-// be made volatile or equivalent, _and_ they should be accessed at least
-// once or marked as used with the "used" attribute as done here.
+
 __attribute__((used, section(".limine_requests")))
-static volatile struct limine_memmap_request limine_map = {
-    .id = LIMINE_MEMMAP_REQUEST,
+static volatile struct limine_paging_mode_request limine_paging_mode = {
+    .id = LIMINE_PAGING_MODE_REQUEST,
     .revision = 0,
 };
-
-
 
 static bad::string_view map_type_to_string(std::uint64_t v)
 {
@@ -48,7 +46,9 @@ static bad::string_view map_type_to_string(std::uint64_t v)
         case 7: return bad::string_view{"FRAMEBUFFER"};
         case 8: return bad::string_view{"RESERVED MAPPED"};
     }
+    std::unreachable();
 }
+
 
 // Finally, define the start and end markers for the Limine requests.
 // These can also be moved anywhere, to any .c file, as seen fit.
@@ -82,14 +82,27 @@ extern "C" void kmain(void) {
         hcf();
     }
 
-    os::gdt::init();
+    os::mem::gdt::init();
+    os::mem::phys::init();
 
-    for(std::size_t count = 0; count < limine_map.response->entry_count; ++count)
-    {
-        const auto& entry = limine_map.response->entries[count];
-        os::console::get_console().println(map_type_to_string(entry->type));
-    }
+    bad::fixed_string<32> str = "Hello, Str";
+    os::console::get_console().println(str);
+
+    str[2] = 'M';
+
+    os::console::get_console().println(bad::to_string(-12));
+    os::console::get_console().println(str.front());
+    os::console::get_console().println(str.back());
+
+    str.erase(1, 2);
+    os::console::get_console().println(str.back());
+    str.insert(1, 2, 's');
+    os::console::get_console().println(str.back());
+
+    str.insert(5, "iulian");
+    os::console::get_console().println(str.back());
 
 
+    const std::uint8_t addr_width = os::cpu::phys_address_width();
     hcf();
 }
