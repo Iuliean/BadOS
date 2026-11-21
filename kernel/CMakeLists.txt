@@ -7,15 +7,17 @@ add_executable(kernel
     src/cpu/cpu.s
     
     src/mem/gdt.cpp
-
+    src/mem/physical.cpp
+    
     src/console/console.cpp
     src/console/font/font.cpp
 
     include/utils.hpp
-    include/error.hpp
     include/framebuffer.hpp
 
     include/mem/gdt.hpp
+    include/mem/physical.hpp
+    include/mem/allocators/freelist.hpp
 
     include/cpu/cpu.h
     
