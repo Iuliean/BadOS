@@ -7,6 +7,7 @@
 #include <bitset>
 #include "console/console.hpp"
 #include "console/font/font.hpp"
+#include "libbad/debugger.hpp"
 #include "libbad/string.hpp"
 #include "mem/gdt.hpp"
 #include "framebuffer.hpp"
@@ -14,6 +15,8 @@
 #include "libbad/fixed_string.hpp"
 #include "limine.h"
 #include "cpu/cpu.h"
+#include "mem/memory.hpp"
+#include "utils.hpp"
 #include <span>
 #include <utility>
 
@@ -30,24 +33,11 @@ __attribute__((used, section(".limine_requests")))
 static volatile struct limine_paging_mode_request limine_paging_mode = {
     .id = LIMINE_PAGING_MODE_REQUEST,
     .revision = 0,
+    .response{},
+    .mode{},
+    .max_mode {},
+    .min_mode{}
 };
-
-static bad::string_view map_type_to_string(std::uint64_t v)
-{
-    switch(v)
-    {
-        case 0: return bad::string_view{"USABLE"};
-        case 1: return bad::string_view{"RESERVED"};
-        case 2: return bad::string_view{"ACPI RECLAIMABLE"};
-        case 3: return bad::string_view{"ACPI_NVS"};
-        case 4: return bad::string_view{"BAD MEMORY"};
-        case 5: return bad::string_view{"BOOT RECLAIMABLE"};
-        case 6: return bad::string_view{"EXE AND MODULES"};
-        case 7: return bad::string_view{"FRAMEBUFFER"};
-        case 8: return bad::string_view{"RESERVED MAPPED"};
-    }
-    std::unreachable();
-}
 
 
 // Finally, define the start and end markers for the Limine requests.
@@ -62,11 +52,9 @@ static volatile LIMINE_REQUESTS_END_MARKER;
 extern void (*__init_array[])();
 extern void (*__init_array_end[])();
 
-// Halt and catch fire function.
-static void hcf(void) noexcept{
-    for (;;) {
-        asm ("hlt");
-    }
+void assert_handler([[maybe_unused]] std::source_location location)
+{
+    os::console::get_console().println("Assertion");
 }
 
 // The following will be our kernel's entry point.d
@@ -79,30 +67,18 @@ extern "C" void kmain(void) {
     }
     // Ensure the bootloader actually understands our base revision (see spec).
     if (LIMINE_BASE_REVISION_SUPPORTED == false) {
-        hcf();
+        ::utils::panic();
     }
+    const auto cpu_info = ::os::cpu::cpu_info();
+
+    ::os::console::get_console().println("CPU vendor: " + cpu_info.vendor_id);
+    ::os::console::get_console().println("Max CPUID leaf: " + ::bad::to_string(cpu_info.max_leaf));
+
+    ::os::console::get_console().println(::os::cpu::is_lass_supported() ? "true" : "false" );
 
     os::mem::gdt::init();
-    os::mem::phys::init();
-
-    bad::fixed_string<32> str = "Hello, Str";
-    os::console::get_console().println(str);
-
-    str[2] = 'M';
-
-    os::console::get_console().println(bad::to_string(-12));
-    os::console::get_console().println(str.front());
-    os::console::get_console().println(str.back());
-
-    str.erase(1, 2);
-    os::console::get_console().println(str.back());
-    str.insert(1, 2, 's');
-    os::console::get_console().println(str.back());
-
-    str.insert(5, "iulian");
-    os::console::get_console().println(str.back());
+    os::mem::phys::init(os::mem::page_size::_4k);
 
 
-    const std::uint8_t addr_width = os::cpu::phys_address_width();
-    hcf();
+    ::utils::panic();
 }

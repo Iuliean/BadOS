@@ -1,7 +1,9 @@
 .intel_syntax noprefix
 
-.global cpu_info
-cpu_info:
+.global cpu_id
+cpu_id:
+
+    push rbx
     mov eax, edi
     mov ecx, esi
 
@@ -15,7 +17,8 @@ cpu_info:
 
     shl rdx, 32
     or rdx, rcx
-
+    pop rbx
+    
     ret
 
 .global is_pml5_supported

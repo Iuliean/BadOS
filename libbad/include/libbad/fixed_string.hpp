@@ -27,9 +27,9 @@ namespace bad
         using SelfT = fixed_string<Capacity>;
 
         constexpr fixed_string()noexcept
-            : m_length(0)
+            :m_data{},
+             m_length(0)
         {
-            bad::memset(m_data, '\0', capacity());
         }
 
         constexpr fixed_string(const char* string, std::size_t size) noexcept
@@ -94,8 +94,8 @@ namespace bad
 
         constexpr std::size_t size() const noexcept { return m_length; }
         constexpr std::size_t length() const noexcept { return m_length; }
-        consteval std::size_t capacity() const noexcept { return Capacity; }
-        consteval std::size_t max_size() const noexcept { return capacity() - 1; }
+        constexpr std::size_t capacity() const noexcept { return Capacity; }
+        constexpr std::size_t max_size() const noexcept { return capacity() - 1; }
         [[nodiscard]]
         constexpr bool empty() const noexcept { return m_length == 0; }
 
@@ -107,7 +107,7 @@ namespace bad
         {
             m_length = min(size, max_size());
             bad::memcpy(m_data, string, m_length);
-            m_data[min(m_length + 1, capacity())] = '\0';
+            m_data[m_length] = '\0';
         }
 
         constexpr void assign(const char* string) noexcept { assign(string, strlen(string)); }
@@ -127,7 +127,7 @@ namespace bad
             memcpy(
                 m_data + index,
                 m_data + final_position,
-                count
+                size() + 1 - index - count
             );
             m_length -= count;
 
@@ -171,7 +171,7 @@ namespace bad
 
         constexpr result<SelfT&> insert(std::size_t index, string_view string, std::size_t count)
         {
-            RETURN_IF_UNEXPECTED(shift_index_right(count));
+            RETURN_IF_UNEXPECTED(shift_index_right(index, count));
             memcpy(m_data + index, string.data(), count);
             return result<SelfT&> { *this };
         }
@@ -181,7 +181,7 @@ namespace bad
         template<std::size_t N>
         constexpr result<SelfT&> insert(std::size_t index, fixed_string<N> string, std::size_t count = npos)
         {
-            insert(index, string_view{string}.substr(index, count));
+            return insert(index, string_view{string}.substr(index, count));
         }
 
         constexpr result<SelfT&> insert(const_iterator iter, std::size_t count, char c) { return insert (iter - begin(), count, c); }
@@ -203,13 +203,15 @@ namespace bad
                     "Size + count goes exceeds max_size()"
                 );
 
+            bad::debugger::assert(index <= m_length);
+
             //if we insert at the end there is no need to move
             //we just need to increment
             if (index != size())
                 memmove(
                     m_data + index + count,
                     m_data + index,
-                    count
+                    size() + 1 - index
                 );
             m_length += count;
 
@@ -218,9 +220,32 @@ namespace bad
         char m_data[Capacity];
         std::size_t m_length;
     };
+}
+
+template<std::size_t N>
+constexpr bad::fixed_string<N> join_strings(bad::string_view lhs, bad::string_view rhs)
+{
+    bad::fixed_string<N> result;
+    //we should assert here since the point of this is to make a new correct string
+    //if the append fails we probably miscalculated the size requirements
+    if (!result.append(lhs))
+        ::bad::debugger::assert(false);
+    if (!result.append(rhs))
+        ::bad::debugger::assert(false);
+    return result;
+}
 
 
+template<std::size_t N, std::size_t M, std::size_t SIZE= N + M - 1>
+constexpr bad::fixed_string<SIZE> operator+(const bad::fixed_string<M>& lhs, const char (&rhs)[N])
+{
+    return ::join_strings<SIZE>(lhs, bad::string_view{rhs, N - 1 });
+}
 
+template<std::size_t N, std::size_t M, std::size_t SIZE= N + M - 1>
+constexpr bad::fixed_string<SIZE> operator+(const char (&lhs)[N], const bad::fixed_string<M>& rhs)
+{
+    return ::join_strings<SIZE>(bad::string_view{lhs, N - 1} , rhs);
 }
 
 #endif //LIBBAD_STRING_HPP

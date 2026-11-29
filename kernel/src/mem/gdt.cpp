@@ -8,7 +8,8 @@
 __attribute__((used, section(".limine_requests")))
 static volatile limine_kernel_address_request kmapping = {
     .id = LIMINE_KERNEL_ADDRESS_REQUEST,
-    .revision = 0
+    .revision = 0,
+    .response{}
 };
 
 

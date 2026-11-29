@@ -2,6 +2,9 @@
 #define LIBBAG_MEMORY_HPP
 #include <cstddef>
 #include <cstdint>
+#include <utility>
+#include <new>
+
 namespace bad
 {
 
@@ -78,6 +81,12 @@ namespace bad
         }
 
         return size;
+    }
+
+    template<typename T, typename ...Args>
+    constexpr T* construct_at(T* ptr, Args&& ...args)
+    {
+        return new (ptr) T{ std::forward<Args>(args)... };
     }
 }
 

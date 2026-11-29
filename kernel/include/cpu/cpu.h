@@ -1,5 +1,6 @@
 #ifndef CPU_H
 #define CPU_H
+#include "libbad/fixed_string.hpp"
 #include <cstdint>
 
 namespace os::cpu
@@ -13,19 +14,22 @@ namespace os::cpu
         std::uint32_t edx;
     };
 
+    struct info
+    {
+        std::uint32_t max_leaf;
+        bad::fixed_string<13> vendor_id;
+    };
+
     extern "C" {
         int is_pml5_supported();
         void load_gdt_from(void* gdt);
-        cpuid_result cpu_info(std::uint32_t eax, std::uint32_t ecx);
+        cpuid_result cpu_id(std::uint32_t eax, std::uint32_t ecx);
     }
 
-    inline std::uint8_t phys_address_width()
-    {
-        const cpuid_result result = cpu_info(0x80000008, 0);
-        const std::uint8_t phys_size = result.eax &0x000000ff;
-        const std::uint8_t guest_phys_size = result.eax & 0x00ff0000;
-        return phys_size - guest_phys_size;
-    }
+    info cpu_info();
+    std::uint8_t phys_address_width();
+    bool is_lass_supported();
+    
 }
 
 #endif //CPU_H

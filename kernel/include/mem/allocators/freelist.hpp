@@ -3,12 +3,10 @@
 #define ALLOCATORS_FREELIST_HPP
 
 #include "libbad/debugger.hpp"
-#include <algorithm>
-#include <new>
+#include "libbad/memory.hpp"
+
 namespace os::mem::allocators
 {
-
-
 
     class freelist
     {
@@ -18,30 +16,22 @@ namespace os::mem::allocators
             node* next;
         };
 
-        freelist()noexcept : m_head(nullptr) { }
+        freelist()noexcept;
 
-        void* allocate_page()
-        {
-            bad::debugger::assert(m_head != nullptr);
-            auto out = m_head;
-            m_head = m_head->next;
-            return out;
-        }
+        //
+        std::size_t available_pages_count() { return m_available_pages; }
+        std::size_t total_pages_count() { return m_total_page_count; }
 
-        void free_page(void* page)
-        {
-            append_page(page);
-        }
+        void* allocate_page();
+        void free_page(void* page);
 
-        void append_page(void* page)
-        {
-            bad::debugger::assert(page != nullptr);
-            m_head = new (page) node{m_head};
-        }
+        void append_page(void* page);
 
-        private:
+    private:
 
         node* m_head;
+        std::size_t m_available_pages;
+        std::size_t m_total_page_count;
     };
 }
 
