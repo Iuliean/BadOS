@@ -40,19 +40,21 @@ namespace bad
     constexpr fixed_string<100> to_string(T value) noexcept
     {
         fixed_string<100> result;
-        if constexpr ( std::is_signed_v<T>)
-            if(value < 0)
-            {
-                [[maybe_unused]]auto _ = result.append(1, '-');
-            }
+        const bool is_negative = value < 0;
+
+        if constexpr (std::is_signed_v<T>)
+            if (is_negative)
+                auto _ = result.append(1, '-');
 
         while (value != 0)
         {
-            result.append(1, '0' + absolute((value % 10)));
+            result.insert(result.begin() + (1 * is_negative), 1, '0' + absolute((value % 10)));
             value /= 10;
         }
 
-        reverse(result.begin() + 1 , result.end());
+
+
+
         return result;
     }
 }
