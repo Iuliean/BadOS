@@ -2,9 +2,9 @@
 
 #include "libbad/color.hpp"
 #include "libbad/memory.hpp"
+#include "libbad/bitset.hpp"
 
 #include <cstddef>
-#include <bitset>
 #include <limine.h>
 #include <ranges>
 
@@ -68,7 +68,7 @@ namespace os::framebuffer
 
         for (auto [index, glyp_line] : std::views::enumerate(glyph_data))
         {
-            std::bitset<8> line_bits(std::to_integer<std::uint8_t>(glyp_line));
+            bad::bitset<8> line_bits{std::to_integer<unsigned long long>(glyp_line)};
 
             for (std::uint8_t column_index = 0 ; column_index < 8; ++column_index)
             {

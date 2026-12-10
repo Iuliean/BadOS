@@ -82,12 +82,6 @@ namespace bad
 
         return size;
     }
-
-    template<typename T, typename ...Args>
-    constexpr T* construct_at(T* ptr, Args&& ...args)
-    {
-        return new (ptr) T{ std::forward<Args>(args)... };
-    }
 }
 
 #endif //LIBBAG_MEMORY_HPP

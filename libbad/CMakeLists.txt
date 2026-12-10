@@ -3,6 +3,8 @@ project (libbad CXX)
 add_library(libbad STATIC
     src/memory.cpp
     
+    include/libbad/bitset.hpp
+    include/libbad/utility.hpp
     include/libbad/debugger.hpp
     include/libbad/math.hpp
     include/libbad/cctype.hpp

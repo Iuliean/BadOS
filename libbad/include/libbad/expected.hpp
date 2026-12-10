@@ -3,9 +3,9 @@
 
 #include "libbad/debugger.hpp"
 #include <concepts>
-#include <memory>
 #include <type_traits>
 #include <utility>
+#include <memory>
 namespace bad
 {
 
