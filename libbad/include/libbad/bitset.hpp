@@ -5,6 +5,7 @@
 #include "debugger.hpp"
 #include "error.hpp"
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <bit>
 
@@ -14,7 +15,7 @@ namespace bad
     class bitset
     {
     public:
-        using word_t = std::size_t;
+        using word_t = std::uint64_t;
         class reference
         {
         public:
@@ -175,8 +176,11 @@ namespace bad
         constexpr bitset& reset(std::size_t pos) noexcept = delete("Not implemented");
 
         constexpr bitset& flip() noexcept = delete("Not implemented");
-        constexpr bitset& flip(std::size_t pos) noexcept = delete("Not implemented");
-
+        constexpr bitset& flip(std::size_t pos) noexcept
+        {
+            (*this)[pos].flip();
+            return *this;
+        }
 
     private:
 
