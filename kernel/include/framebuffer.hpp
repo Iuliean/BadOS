@@ -33,6 +33,8 @@ namespace os::framebuffer
      * @return on error a kernel_error will be returned
      */
     bad::result<void> render_glyph_at(std::size_t x, std::size_t y, bad::span<const std::byte> glyph_data, bad::color color = bad::white);
+
+    void clear();
 }
 
 
