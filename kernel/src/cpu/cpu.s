@@ -35,6 +35,18 @@ is_pml5_supported:
 
     ret
 
+.global get_cr3_value
+get_cr3_value:
+    mov rax, cr3
+    ret
+.global is_ept_enabled
+is_ept_enabled:
+    
+    mov eax, 0x80000008
+    cpuid
+    
+    ret
+
 .global load_gdt_from
 load_gdt_from:
     lgdt [rdi]

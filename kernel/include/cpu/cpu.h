@@ -24,6 +24,8 @@ namespace os::cpu
         int is_pml5_supported();
         void load_gdt_from(void* gdt);
         cpuid_result cpu_id(std::uint32_t eax, std::uint32_t ecx);
+        std::uint64_t get_cr3_value();
+        bool is_ept_enabled();
     }
 
     info cpu_info();
