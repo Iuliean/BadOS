@@ -2,6 +2,8 @@
 
 #include "console/font/font.hpp"
 #include "framebuffer.hpp"
+#include "libbad/debugger.hpp"
+#include "libbad/string.hpp"
 #include "libbad/string_view.hpp"
 #include <memory>
 
@@ -14,16 +16,24 @@ namespace os
     }
 
     console::console()
-        : m_width(framebuffer::get_width() / 8),
-          m_height( framebuffer::get_height() / font::get_glyph_data('s').size()),
+        : m_width((framebuffer::get_width() / 8) - 1),
+          m_height( (framebuffer::get_height() / font::get_glyph_data('s').size()) - 1),
           m_cursor()
     {
+        print("Console width: " + ::bad::to_string(framebuffer::get_width()));
+        println(" height: " + ::bad::to_string(framebuffer::get_height()));
     }
 
     void console::println(bad::string_view string)
     {
         print(string);
-        new_line();
+
+        /*
+            if x == 0 and y == 0 after a print it means we have wrapped back to start of console
+            so no new line will be printed
+        */
+        if (m_cursor.x != 0 || m_cursor.y != 0)
+            new_line();
     }
 
     void console::println(const char* string)
@@ -41,7 +51,8 @@ namespace os
         for (const char c : string)
         {
             auto glyph = font::get_glyph_data(c);
-            [[maybe_unused]]auto r = framebuffer::render_glyph_at(m_cursor.x * glyph.size(), m_cursor.y * 8, glyph);
+            auto result= framebuffer::render_glyph_at(m_cursor.x * glyph.size(), m_cursor.y * 8, glyph);
+            ::bad::debugger::assert(result.has_value());
             advance();
         }
     }
@@ -49,6 +60,11 @@ namespace os
     void console::print(const char* string) { print(bad::string_view{string}); }
     void console::print(char c) { print(bad::string_view{std::addressof(c), 1}); }
 
+    void console::clear_screen()
+    {
+        reset();
+        framebuffer::clear();
+    }
 
     /***********
     * PRIVATE *
@@ -58,9 +74,14 @@ namespace os
     {
         if ((m_cursor.y + count) > m_width)
         {
+            if (m_cursor.x + 1 > m_height)
+            {
+                reset();
+                clear_screen();
+            }
+
             m_cursor.y = 0;
-            if (m_cursor.x + 1 < m_height)
-                ++m_cursor.x;
+            ++m_cursor.x;
         }
         else
             m_cursor.y += count;
@@ -85,10 +106,16 @@ namespace os
 
     void console::new_line()
     {
-        m_cursor.y = 0;
-
         if (m_cursor.x != m_height)
+        {
             ++m_cursor.x;
+            m_cursor.y = 0;
+        }
+        else
+        {
+            reset();
+            clear_screen();
+        }
     }
 
 }
