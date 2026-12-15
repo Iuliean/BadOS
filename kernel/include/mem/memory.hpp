@@ -13,6 +13,11 @@ namespace os::mem
         _4m = _2m * 2,
         _1g = 1073741824
     };
+
+    std::size_t bootloader_hddm_offset();
+
+    void*    ptr_to_hddm(phys_ptr addr);
+    phys_ptr hddm_to_physical(void* addr);
 }
 
 #endif //MEM_MEMORY_HPP
