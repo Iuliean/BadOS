@@ -1,4 +1,5 @@
 #include "mem/allocators//freelist.hpp"
+#include <memory>
 
 namespace os::mem::allocators
 {
@@ -27,7 +28,7 @@ namespace os::mem::allocators
     void freelist::append_page(void* page)
     {
         bad::debugger::assert(page != nullptr);
-        m_head = bad::construct_at<node>(reinterpret_cast<node*>(page), m_head);
+        m_head = std::construct_at<node>(reinterpret_cast<node*>(page), m_head);
         ++m_total_page_count;
         ++m_available_pages;
     }
