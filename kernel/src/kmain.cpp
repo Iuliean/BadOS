@@ -4,11 +4,11 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <mem/physical.hpp>
-#include <bitset>
 #include "console/console.hpp"
 #include "console/font/font.hpp"
 #include "libbad/debugger.hpp"
 #include "libbad/string.hpp"
+#include "libbad/utility.hpp"
 #include "mem/gdt.hpp"
 #include "framebuffer.hpp"
 #include "libbad/color.hpp"
@@ -16,6 +16,7 @@
 #include "limine.h"
 #include "cpu/cpu.h"
 #include "mem/memory.hpp"
+#include "mem/virt.hpp"
 #include "utils.hpp"
 #include <span>
 #include <utility>
@@ -54,7 +55,7 @@ extern void (*__init_array_end[])();
 
 void assert_handler([[maybe_unused]] std::source_location location)
 {
-    os::console::get_console().println("Assertion");
+    ::utils::panic();
 }
 
 // The following will be our kernel's entry point.d
@@ -76,9 +77,9 @@ extern "C" void kmain(void) {
 
     ::os::console::get_console().println(::os::cpu::is_lass_supported() ? "true" : "false" );
 
-    os::mem::gdt::init();
-    os::mem::phys::init(os::mem::page_size::_4k);
-
+    ::os::mem::gdt::init();
+    ::os::mem::phys::init(os::mem::page_size::_4k);
+    ::os::mem::virt::init();
 
     ::utils::panic();
 }
