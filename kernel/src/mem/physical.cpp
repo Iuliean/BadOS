@@ -4,36 +4,13 @@
 #include "limine.h"
 #include "mem/allocators/freelist.hpp"
 #include "mem/memory.hpp"
-#include <utility>
 
-__attribute__((used, section(".limine_requests")))
-static volatile struct limine_memmap_request limine_map = {
-    .id = LIMINE_MEMMAP_REQUEST,
-    .revision = 0,
-    .response{}
-};
+extern volatile struct limine_memmap_request limine_map;
+extern volatile struct limine_hhdm_request  limine_hddm;
 
-__attribute__((used, section(".limine_requests")))
-static volatile struct limine_hhdm_request  limine_hddm{
-    .id = LIMINE_HHDM_REQUEST,
-    .revision = 0,
-    .response{}
-};
 
 static os::mem::allocators::freelist g_phys_list;
 static std::size_t g_page_size;
-
-static phys_ptr hddm_offset() noexcept { return limine_hddm.response->offset; }
-
-constexpr void* to_virtual(phys_ptr addr) noexcept
-{
-    return reinterpret_cast<void*>(addr + hddm_offset());
-}
-
-constexpr phys_ptr to_physical(void* addr) noexcept
-{
-    return reinterpret_cast<phys_ptr>(addr) - hddm_offset();
-}
 
 namespace os::mem::phys
 {
@@ -42,7 +19,7 @@ namespace os::mem::phys
         g_page_size = std::to_underlying(size);
 
         os::console::get_console().print("HDDM Offset: ");
-        os::console::get_console().println(bad::to_string(limine_hddm.response->offset));
+        os::console::get_console().println(bad::to_string(limine_hddm.response->offset, 16));
 
         for(std::size_t count = 0; count < limine_map.response->entry_count; ++count)
         {
@@ -54,19 +31,19 @@ namespace os::mem::phys
 
             for (std::size_t page = 0; page < (entry->length / g_page_size); ++page)
             {
-                g_phys_list.append_page(to_virtual(entry->base + (page * g_page_size)));
+                g_phys_list.append_page(::os::mem::ptr_to_hddm(entry->base + (page * g_page_size)));
             }
         }
     }
 
     phys_ptr allocate_page()
     {
-        return to_physical(g_phys_list.allocate_page());
+        return ::os::mem::hddm_to_physical(g_phys_list.allocate_page());
     }
 
     void free_page(phys_ptr addr)
     {
-        return g_phys_list.free_page(to_virtual(addr));
+        return g_phys_list.free_page(::os::mem::ptr_to_hddm(addr));
     }
 
     std::size_t size()
