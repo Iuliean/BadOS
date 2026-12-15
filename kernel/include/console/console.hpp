@@ -22,6 +22,8 @@ namespace os
         void print(const char* string);
         void print(char c);
 
+        void clear_screen();
+
     private:
 
         inline void advance() { advance(1); }
