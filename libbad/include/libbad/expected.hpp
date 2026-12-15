@@ -228,13 +228,13 @@ namespace bad
         * MONADIC OPERATIONS *
         *********************/
         template<typename FuncT>
-        constexpr void and_then(FuncT&& f) { static_assert(true); }
+        constexpr void and_then(FuncT&& _) { static_assert(true); }
         template<typename FuncT>
-        constexpr void transform(FuncT&& f) { static_assert(true); }
+        constexpr void transform(FuncT&& _) { static_assert(true); }
         template<typename FuncT>
-        constexpr void or_else(FuncT&& f) { static_assert(true); }
+        constexpr void or_else(FuncT&& _) { static_assert(true); }
         template<typename FuncT>
-        constexpr void transform_error(FuncT&& f) { static_assert(true); }
+        constexpr void transform_error(FuncT&& _) { static_assert(true); }
     private:
         bool m_has_value;
         union
@@ -318,13 +318,13 @@ namespace bad
         * MONADIC OPERATIONS *
         *********************/
         template<typename FuncT>
-        constexpr void and_then(FuncT&& f) { static_assert(true); }
+        constexpr void and_then(FuncT&& _) { static_assert(true); }
         template<typename FuncT>
-        constexpr void transform(FuncT&& f) { static_assert(true); }
+        constexpr void transform(FuncT&& _) { static_assert(true); }
         template<typename FuncT>
-        constexpr void or_else(FuncT&& f) { static_assert(true); }
+        constexpr void or_else(FuncT&& _) { static_assert(true); }
         template<typename FuncT>
-        constexpr void transform_error(FuncT&& f) { static_assert(true); }
+        constexpr void transform_error(FuncT&& _) { static_assert(true); }
     private:
         bool m_has_value;
         union{
