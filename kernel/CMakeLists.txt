@@ -11,6 +11,7 @@ add_executable(kernel
     src/mem/memory.cpp
     src/mem/gdt.cpp
     src/mem/physical.cpp
+    src/mem/virt.cpp
     src/mem/allocators/freelist.cpp
 
     src/console/console.cpp
@@ -41,7 +42,9 @@ target_compile_options(kernel PRIVATE
     "-Werror"
     "-fno-exceptions"
     "-fno-rtti"
-    "-mcmodel=large"
+    "-freflection"
+    "-mcmodel=kernel"
+    "-mgeneral-regs-only"
     "-mabi=sysv"
     "-mno-red-zone"
     )
